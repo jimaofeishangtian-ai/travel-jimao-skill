@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>我的旅行博物馆</title>
+<link rel="stylesheet" href="app/style.css">
+<link rel="stylesheet" href="app/exhibit.css">
+<link rel="stylesheet" href="app/journey.css"></head>
+<body data-act="0">
+<div id="ambilight" aria-hidden="true"></div>
+<header id="topbar">
+  <div class="brand"><span class="brand-mark"></span><div><b>我的旅行博物馆</b><br><small id="brandSub">行旅影像档案</small></div></div>
+  <nav id="nav">
+    <button class="nav-btn" data-act="1">看展</button>
+    <button class="nav-btn" data-act="0">足迹</button>
+    <button class="nav-btn" data-act="4">护照</button>
+  </nav>
+  <div class="actions"><button id="editOpen">选片</button><button id="shareTrip">存视频</button><button id="safe" title="隐私模糊" aria-label="隐私模糊"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3L21 21"/></svg></button><button id="more" aria-label="观看设置">设置</button>
+  <div id="playGroup"><button id="playTrip"><span>▶</span> 播放这趟旅行</button><button id="duration" aria-label="选择播放时长" aria-expanded="false" aria-controls="tourModes"><b id="durationText">38秒</b> ⌄</button></div></div>
+  <div class="tools"><button id="introBtn" class="tool intro-btn" title="播放 3.66 秒「杂乱相册→磁吸六大展厅→策展台→3D博物馆」一镜到底开场，并无缝接播微电影">✨ 一镜开场</button><div class="tour-wrap" id="tourWrap"><button id="tourBtn" class="tool"><span class="tour-long">▶ 播放微电影</span><span class="tour-short">▶ 播放</span></button><div class="tour-modes" id="tourModes" role="group" aria-label="微电影时长模式"><button class="tm-btn" data-dur="30" title="30秒精华快剪 · 适合短视频展示">30s</button><button class="tm-btn active" data-dur="38" title="38 秒旅行精华">38s</button><button class="tm-btn" data-dur="90" title="90秒沉浸微电影· 重点城市动静交错 + 回忆字幕">90s</button><button class="tm-btn" data-dur="180" title="3分钟完整纪录片 · 从容回味每一站">3m</button></div><div class="tour-guide" id="tourGuide" role="status"><span class="tg-arrow" aria-hidden="true"></span><i class="tg-dot" aria-hidden="true"></i><span>先选时长（推荐 <b>38s</b>），点这里一键开启配乐微电影</span><button type="button" class="tg-close" id="tgClose" aria-label="关闭引导">×</button></div></div><button id="privacyBtn" class="tool" title="一键模糊所有实拍照片，放心录屏晒图">隐私模糊</button><button id="zenBtn" class="tool" title="纯净欣赏模式（快捷键 Z）">纯净</button><button id="soundBtn" class="tool" title="足迹纬度旋律与交互音">音效 关</button><button id="fullBtn" class="tool" title="切换全屏">全屏</button></div>
+</header>
+<main id="museum">
+
+<!-- ───────────── 第一幕：3D 交互地理沙盘 ───────────── -->
+<section class="act active" id="actGlobe" aria-label="3D交互地理沙盘">
+  <canvas id="glCanvas"></canvas>
+  <svg id="glLeaders" class="gl-leaders" aria-hidden="true"></svg>
+  <div id="glCountries" class="gl-countries" aria-hidden="true"></div>
+  <div id="glLabels" class="gl-labels" aria-hidden="true"></div>
+  <div id="glTraveler" class="gl-traveler" aria-hidden="true">
+    <span class="tr-pulse"></span>
+    <span class="tr-core">
+      <svg class="tr-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.2" r="2.3"/><path d="M10.2 9h3.5l2.5 3.1-1.3 1.2-1.8-2.1-.6 3.2 2.4 3.7-1.6 1-2.1-3.3-1.8 3.3-1.6-.9 2.2-4.2.5-3.4-1.5 1.3-1.1-1.2z"/></svg>
+      <b id="trLabel">正在漫游</b>
+    </span>
+  </div>
+  <div id="orbitTitle"><span>旅行足迹</span><strong id="orbitStats"></strong><small id="orbitFirst"></small></div>
+  <div class="globe-copy">
+    <span class="act-num" id="globeKicker">序章 · 行旅档案</span>
+    <h1>我的足迹</h1>
+    <p id="globeDesc">拖拽旋转、滚轮推进，点击城市光柱或下方胶囊，读取每一座城市的实拍记忆。</p>
+    <div class="globe-count">
+      <div><strong id="introCountries">0</strong><span>个国家</span></div>
+      <div><strong id="introCities">0</strong><span>座城市</span></div>
+      <div><strong id="introSpan">0°</strong><span>纬度跨度</span></div>
+      <div><strong id="introTotal">0</strong><span>张展出照片</span></div>
+    </div>
+    <div class="globe-records" id="globeRecords" aria-label="旅行之最记录"></div>
+  </div>
+  <div id="geoReadout"><span id="geoName"></span><small id="geoCoords"></small></div>
+  <div id="geoAim" aria-hidden="true"></div>
+  <div class="globe-coord" id="globeCoord">最南抵达<b>—</b>—</div>
+  <div class="globe-legend"><span class="lg dom"><i></i>国内航线</span><span class="lg int"><i></i>跨国航线</span></div>
+  <div class="map-styles" id="mapStyleBar" aria-label="地图风格对比切换">
+    <button class="ms-btn" data-style="classic">深海鎏金</button>
+    <button class="ms-btn active" data-style="night">暗夜灯火</button>
+    <button class="ms-btn" data-style="satellite">蔚蓝地球</button>
+    <button class="ms-btn" data-style="guochao">千里江山</button>
+  </div>
+  <div class="globe-hint" id="glHint">拖拽旋转 · 滚轮缩放 · 点击光柱</div>
+  <div class="timeline-ticker" id="timelineTicker" aria-live="polite"><span class="tt-dot"></span><span id="ttText">时光轨迹 · 足迹漫游</span><button id="ttToggle" class="tt-btn" title="暂停/继续时间轴流光">暂停航线</button><button id="ttAutoOpen" class="tt-btn" title="沿时间线每飞到一座城自动打开抽屉">逐城播放</button></div>
+  <div class="city-bar" id="cityBar" aria-label="城市足迹胶囊栏"></div>
+  <aside class="drawer" id="cityDrawer" aria-hidden="true">
+    <header class="dw-head">
+      <div><span class="act-num" id="dwEn">城市记忆</span><h3 id="dwName">城市</h3><p id="dwMeta"></p></div>
+      <button class="dw-close" id="dwClose" aria-label="关闭抽屉">×</button>
+    </header>
+    <p class="dw-note" id="dwNote"></p>
+    <div class="dw-halls" id="dwHalls" aria-label="本城展厅分栏"></div>
+    <div class="dw-stage" id="dwStage" title="点击打开全屏灯箱"></div>
+    <div class="dw-nav">
+      <button class="circle-btn" id="dwPrev" aria-label="上一张">←</button>
+      <span id="dwCount">01 / 01</span>
+      <button class="circle-btn" id="dwNext" aria-label="下一张">→</button>
+      <button class="line-btn" id="dwTicket" title="生成当前画面 3:4 复古旅行票根">生成票根</button>
+      <button class="line-btn" id="dwFull">全屏灯箱</button>
+    </div>
+    <div class="dw-thumbs" id="dwThumbs"></div>
+  </aside>
+  <div id="prologueData">
+    <div class="pd"><b id="pdCountries">0</b><span>个国家</span></div>
+    <div class="pd"><b id="pdCities">0</b><span>座城市</span></div>
+    <div class="pd"><b id="pdSpan">0°</b><span>纬度跨度</span></div>
+    <div class="pd"><b id="pdSouth">—</b><span>最南抵达</span></div>
+  </div>
+</section>
+
+<!-- ───────────── 第二幕：3D 画廊 · 4 阵型无人机变阵 ───────────── -->
+<section class="act" id="actGallery" aria-label="3D影像画廊">
+  <canvas id="galCanvas"></canvas>
+  <div class="show-ui">
+    <button id="filter" aria-label="筛选展厅">全部展厅　⌄</button>
+    <div id="placeEn"></div>
+    <button id="gem">镇馆之宝</button>
+    <div class="where"><small id="dateLine"></small><div id="locationLine"></div></div>
+    <div class="caption"><button id="gPrev" aria-label="上一件">←</button><div><b id="nameLine"></b><small id="slideCount"></small></div><button id="gNext" aria-label="下一件">→</button></div>
+    <div id="wallHint">按住左右拖动 · 点击照片放大</div>
+  </div>
+  <div class="gal-head">
+    <div><span class="act-num">第二幕 · 主题展厅 · 无人机变阵</span><h2>3D 影像画廊</h2></div>
+    <div class="gal-controls">
+      <div class="gal-forms" id="galForms">
+        <button class="form-btn active" data-form="cover">① 聚焦画廊 CoverFlow</button>
+        <button class="form-btn" data-form="ring">② 3D 环幕星轨</button>
+        <button class="form-btn" data-form="tunnel">③ 3D 时空螺旋隧道</button>
+        <button class="form-btn" data-form="wall">④ 3D 曲面巨幕墙</button>
+      </div>
+      <div class="gal-halls" id="galHalls" aria-label="3D画廊主题展厅筛选"></div>
+    </div>
+  </div>
+  <div class="gal-info" id="galInfo">
+    <span class="act-num" id="giType">PHOTOGRAPH</span>
+    <h3 id="giTitle">—</h3>
+    <div class="gi-meta" id="giMeta"></div>
+    <div class="gi-hex"><i id="giSwatch"></i><span id="giHex">#000000</span></div>
+  </div>
+  <div class="gal-strip" id="galStrip" aria-label="缩略图导轨"></div>
+  <div class="gal-hint" id="galHint">点击画幅放大 · 方向键 / 滚轮切换 · 拖拽导轨</div>
+</section>
+
+<!-- ───────────── 第三幕：旅行之最 · 人生高光榜 & 主题馆藏 ───────────── -->
+<section class="act" id="actSpectrum" aria-label="旅行之最人生高光榜">
+  <div class="hl-scroll" id="hlScroll">
+    <div class="hl-head">
+      <div>
+        <span class="act-num">第三幕 · 人生高光榜</span>
+        <h2>旅行之最</h2>
+      </div>
+      <div class="hl-head-right">
+        <p id="specCount">真实 EXIF 实算 · 8 项个人行旅纪录</p>
+        <button class="line-btn" id="hlJumpWall">浏览全部主题馆藏 ↓</button>
+      </div>
+    </div>
+    <div class="hl-grid" id="highlightsGrid" aria-label="旅行之最高光榜单"></div>
+
+    <div class="hl-archive" id="hlArchive">
+      <div class="hl-arch-head">
+        <div>
+          <span class="act-num">馆藏全览 · 六大通用展厅</span>
+          <h3>全部精选影像</h3>
+        </div>
+        <div class="filters" id="wallFilters">
+          <button class="chip active" data-filter="all">全部</button>
+          <button class="chip" data-filter="scenery">🏞️ 旅途风景</button>
+          <button class="chip" data-filter="food">🍜 地道美食</button>
+          <button class="chip" data-filter="portrait">👤 旅途人像</button>
+          <button class="chip" data-filter="culture">🏛️ 文博展演</button>
+          <button class="chip" data-filter="wildlife">🐾 生灵萌物</button>
+          <button class="chip" data-filter="stay_keepsake">🏨 旅居印记</button>
+          <button class="chip" data-filter="video">🎬 动态影像</button>
+          <button class="chip sort-chip" id="wallSortBtn" data-sort="hall" title="切换按展厅分馆或按年份排序">按年份排序</button>
+          <span class="filter-count" id="filterCount"></span>
+        </div>
+      </div>
+      <div class="wall-wrap">
+        <div id="wall" aria-label="精选照片与视频墙"></div>
+        <div id="yearRail" class="year-rail" aria-label="年份快速定位"></div>
+        <div id="yearBubble" class="year-bubble" aria-hidden="true"></div>
+        <div id="wallEmpty" class="wall-empty" aria-live="polite">
+          <p>当前筛选条件下暂无对应影像</p>
+          <button id="wallReset" class="line-btn">查看全部</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── 第四幕：器材胶片 + 画质对比 ───────────── -->
+<section class="act" id="actFilm" aria-label="旅行器材胶片">
+  <div class="film-head">
+    <div><span class="act-num">第四幕 · 器材志</span><h2>旅行器材胶片</h2></div>
+    <p>型号 / 服役年份 / 照片张数 / 像素中位<br>全部来自可识别 EXIF</p>
+    <div class="film-nav"><button class="circle-btn" id="filmPrev" aria-label="向前">←</button><button class="circle-btn" id="filmNext" aria-label="向后">→</button></div>
+  </div>
+  <div class="film-body">
+    <div class="film-left">
+      <div class="film-line"></div>
+      <div id="filmTrack"></div>
+      <div class="film-note">只统计能识别机型的原图；截图、转发图不进入换机史。代表作来自同一设备的原始照片，不把“更高像素”写成“更好旅行”。</div>
+    </div>
+    <div class="compare" id="compare">
+      <div class="cmp-head">
+        <span class="act-num" id="cmpHead">跨设备画质对比</span>
+        <h3>画质与重游对比</h3>
+        <div class="cmp-tabs" id="cmpTabs" aria-label="切换对比组"></div>
+        <p id="cmpSub">拖动中线滑杆，直观对比不同设备与重游画质细节</p>
+      </div>
+      <div class="cmp-stage" id="cmpStage">
+        <img class="cmp-after" id="cmpAfter" alt="对比实拍 B">
+        <img class="cmp-before" id="cmpBefore" alt="对比实拍 A">
+        <div class="cmp-handle" id="cmpHandle" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-label="画质对比滑杆"><i></i></div>
+        <span class="cmp-tag left" id="cmpTagL">—</span>
+        <span class="cmp-tag right" id="cmpTagR">—</span>
+      </div>
+      <div class="cmp-foot"><span id="cmpMetaL"></span><span id="cmpMetaR"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── 第五幕：立体护照 · 八枚跨国地标章 ───────────── -->
+<section class="act" id="actPassport" aria-label="旅行护照签发台">
+  <div class="passport-top">
+    <h2>旅行护照</h2>
+    <div class="passport-actions"><button id="pickPortrait" class="line-btn">选护照照片</button><button class="line-btn" id="highlights">旅行之最</button>
+      <button class="line-btn" id="stampBtn">重新盖章</button>
+      <button class="line-btn" id="exportBtn">导出护照图</button>
+      <button class="line-btn" id="posterBtn">竖版海报</button>
+      <button class="line-btn" id="printBookBtn">打印纪念册</button>
+    </div>
+  </div>
+  <div class="passport-shell">
+    <div class="passport-book" id="passportBook">
+      <div class="pp-cover" id="ppCover" role="button" tabindex="0" aria-label="点击翻开护照">
+        <div class="cv-foil">
+          <span class="cv-top">TRAVEL PASSPORT · ARCHIVE</span>
+          <div class="cv-emblem"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="1.6"/><ellipse cx="60" cy="60" rx="20" ry="46" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M14 60H106M22 36H98M22 84H98" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="60" cy="60" r="4" fill="currentColor"/></svg></div>
+          <b>个人旅行护照</b>
+          <span class="cv-sub" id="cvSub">行旅档案</span>
+          <span class="cv-cta">点击翻开</span>
+        </div>
+      </div>
+      <div class="ppage pp-left">
+        <div class="passport-brand">行旅档案<b>个人旅行护照</b></div>
+        <div class="emblem">旅</div>
+        <div class="avatar" id="avatar" role="button" tabindex="0" title="选择护照照片"><img id="avatarImg" alt="持有人旅行留影"><span class="avatar-tip">更换照片</span></div>
+        <div class="holder"><label for="holderName">持有人</label><input id="holderName" value="旅行者" maxlength="12" aria-label="护照持有人姓名"></div>
+        <div class="persona"><strong id="persona">山海夜行者</strong><p>旅行者分类</p></div>
+        <div class="passport-badges" id="passportBadges"></div>
+        <div class="serial"><span>类型 / 独立旅行者</span><span id="serial">NO. TRAVEL-ARCHIVE</span></div>
+      </div>
+      <div class="ppage pp-right">
+        <div class="visa-title"><b>城市签证页</b><span id="visaSub">异形地标章</span></div>
+        <div class="stamps" id="stamps"></div>
+        <div class="serial"><span id="visaFoot">签证印章</span><span id="stampCount">0 / 0</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer id="foot"><span>本地典藏 · 无需联网</span><span class="live" id="footLive">我的旅行博物馆 · 本地离线典藏</span><span id="actIndicator">01 / 05</span></footer>
+
+<div id="lightbox" role="dialog" aria-modal="true">
+  <div class="lb-top"><span id="lbCount">01 / 01</span><div class="lb-actions"><button class="line-btn" id="devices">器材对比</button><button class="line-btn" id="lbTicket">生成 3:4 票根</button><button class="lb-close" id="lbClose" aria-label="关闭">×</button></div></div>
+  <div class="lb-media" id="lbMedia"></div>
+  <button class="lb-arrow prev" id="lbPrev" aria-label="上一张">←</button>
+  <button class="lb-arrow next" id="lbNext" aria-label="下一张">→</button>
+  <div class="lb-caption"><span class="act-num" id="lbType">PHOTOGRAPH</span><h3 id="lbTitle"></h3><div class="meta" id="lbMeta"></div><div class="lb-exif" id="lbExif"></div></div>
+</div>
+<div id="ticketModal" role="dialog" aria-modal="true" aria-label="3:4 复古旅行票根预览">
+  <div class="tk-panel">
+    <div class="tk-top">
+      <div><b>复古旅行票根 · 3:4</b><span id="tkSub">主色纸纹 · 干支年季 · 等高条码</span></div>
+      <div class="tk-actions">
+        <button class="line-btn tk-dl" id="tkDownload">下载 3:4 高清票根 PNG</button>
+        <button class="lb-close" id="tkClose" aria-label="关闭票根预览">×</button>
+      </div>
+    </div>
+    <div class="tk-preview"><canvas id="tkCanvas" width="1170" height="1560"></canvas></div>
+  </div>
+</div>
+<div id="tourDock" aria-label="电影巡演控制条">
+  <button id="tourPause" class="td-btn td-pause" title="空格键暂停或继续">⏸ 暂停</button>
+  <span id="introStatus">正在整理照片</span>
+  <button id="skipIntro" type="button">跳过片头</button>
+  <span id="tourTime" class="td-time">00:00 / 00:30</span>
+  <div class="td-bar" id="tourBar" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" aria-label="巡演进度条">
+    <div class="td-fill" id="tourFill"></div>
+    <div class="td-knob" id="tourKnob"></div>
+  </div>
+  <div class="td-acts">
+    <button class="td-act" data-seek="0">足迹</button>
+    <button class="td-act" data-seek="13.8">画廊</button>
+    <button class="td-act" data-seek="18.6">旅行之最</button>
+    <button class="td-act" data-seek="22.8">器材</button>
+    <button class="td-act" data-seek="26.0">护照</button>
+  </div>
+  <button id="savePaused" hidden>存视频</button><button type="button" id="tourExit" title="Esc 退出播放">退出</button>
+</div>
+<div id="cinemaSub" class="cinema-sub" aria-live="polite" aria-hidden="true"><span class="cs-kicker" id="csKicker"></span><p class="cs-line" id="csLine"></p></div>
+<button id="zenExit" class="zen-exit" aria-label="退出纯净模式">退出纯净 · Z</button>
+<div id="tourTopCtrl" class="tour-top-ctrl" aria-label="微电影快捷控制">
+</div>
+<button type="button" id="tourPausedPill" class="tour-paused-pill" aria-label="点击继续播放微电影">▶ 微电影已暂停 · 点此或按空格继续</button>
+<div class="tour-cursor" id="tourCursor"></div>
+<div id="transition"></div>
+<div id="toast"></div>
+<article id="printBook" aria-hidden="true"></article>
+
+<script src="libs/three.min.js"></script>
+<script src="libs/gsap.min.js"></script>
+<script src="data.js"></script>
+<script src="app/geo_borders.js"></script>
+<script src="app/earth_themes.js"></script>
+<script src="app/core.js"></script>
+<script src="app/ticket.js"></script>
+<script src="app/globe.js"></script>
+<script src="app/gallery.js"></script>
+<script src="app/wall.js"></script>
+<script src="app/film.js"></script>
+<script src="app/passport.js"></script>
+<script src="app/tour.js"></script>
+<script src="app/intro.js"></script>
+<div class="pop" id="options" hidden></div>
+<dialog id="editor" aria-label="选照片">
+  <div class="preview"><img alt="" id="bigPreview"><div id="previewCaption"></div></div>
+  <aside>
+    <header><h2 id="editorTitle">选照片</h2><button data-close aria-label="关闭选片">×</button></header>
+    <div class="subline" id="summary">正在读取相册…</div>
+    <nav id="tabs"></nav>
+    <div class="query"><input id="search" placeholder="搜索地点、日期或展品" aria-label="搜索照片"><select id="hallFilter" aria-label="筛选分类"></select></div>
+    <div id="importRow"><button id="addFiles">＋ 从电脑添加</button><input type="file" accept="image/*,video/*" id="fileBox" multiple hidden><select id="targetCity" aria-label="新加入素材的地点"></select><button id="burstBack" hidden>全部素材</button></div><div id="batchRow"><strong id="pickHint"></strong><button id="pickAll">全选本页</button><button id="clearPicks">清空</button></div>
+    <div id="grid"></div>
+    <div id="details"></div>
+    <div class="saveRow"><span id="changed" role="status"></span><button id="saveChanges">应用到展馆</button></div>
+  </aside>
+</dialog>
+<dialog id="masterpiece" aria-label="镇馆之宝">
+  <button data-close aria-label="关闭展签">×</button>
+  <img id="masterPhoto" alt="">
+  <section><div class="ticketHead">馆长私藏 <span>NO. 001</span></div><h2 id="masterTitle"></h2><small id="masterMeta"></small>
+  <p id="masterNote"></p><strong id="masterStamp"></strong><footer><button id="makeTicket">生成票根</button><button id="changeNote">改一句展签</button></footer></section>
+</dialog>
+<dialog id="opening" class="jDialog">
+  <section>
+    <small>私人放映　 /　 TRAVEL ARCHIVE</small>
+    <div id="envelope" aria-hidden="true"></div>
+    <h1>你的旅行，装订好了。</h1>
+    <p id="inventory"></p>
+    <button class="jPrime" id="beginTrip">拆开我的旅行　▶</button>
+    <div><button id="skipTrip">直接进馆</button></div>
+  </section>
+</dialog>
+<dialog id="ending" class="jDialog">
+  <small>旅程已盖章　 /　 THE END</small>
+  <h2>把这趟旅行带走吧。</h2>
+  <p id="finishNote"></p>
+  <button class="jPrime" id="endSave">保存旅行视频</button>
+  <button id="endAgain">↻　再看一次</button>
+  <hr>
+  <div class="jLinks"><button id="endEdit">＋ 增减照片和视频</button><button id="endAvatar">换护照照片</button><button id="endBrowse">自由逛展 →</button></div>
+</dialog>
+<dialog id="sharing" class="jDialog"></dialog>
+<div id="rewind" hidden role="status"><span>已移出，原件保留</span><button>撤销</button></div>
+<div id="mustShow" hidden></div>
+<script src="app/main.js"></script><script src="app/exhibit.js"></script><script src="app/journey.js"></script><script src="app/score.js"></script><script src="app/share.js"></script>
+</body>
+</html>

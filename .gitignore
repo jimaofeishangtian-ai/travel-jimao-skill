@@ -1,0 +1,37 @@
+# Python & OS
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+
+# Never commit personal photos, outputs, caches, or secrets
+work/
+output/
+museum_out/
+photos/
+media/
+_cache/
+*.env
+.env*
+*.key
+*.pem
+data.js
+data.json
+ticket_data.js
+intro_extra.js
+collection_index.csv
+collection_final.csv
+desk_decisions.json
+director_script.json
+place_map.json
+models/
+*.bin
+*.safetensors
+*_旅行博物馆*/
+museum/
+
+out/
+.tools/

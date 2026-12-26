@@ -1,0 +1,16 @@
+# Core requirements (fast install, works on Windows / macOS / Linux)
+Pillow>=10.0.0
+numpy>=1.24.0
+qrcode>=7.4
+# With --install-deps, start.py adds pillow-heif for HEIC and static-ffmpeg for video as needed.
+
+# Optional HEIC/HEIF support for iPhone photos (recommended)
+# pillow-heif>=0.16.0
+
+# Optional full local AI visual engine (6-hall semantic classification + face + OCR + video highlights)
+# If not installed, travel-jimao-skill automatically degrades gracefully to Fast Light Mode + Agent review.
+# open-clip-torch>=2.24.0
+# torch>=2.1.0
+# opencv-python-headless>=4.9.0
+# onnxruntime>=1.17.0
+# rapidocr-onnxruntime>=1.3.0
