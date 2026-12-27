@@ -20,8 +20,9 @@ def main():
     root=Path(__file__).resolve().parents[1]
     roots=[root/"models",Path.home()/".cache"/"travel-museum"/"models"]
     if os.environ.get("TRAVEL_MUSEUM_MODELS"): roots.insert(0,Path(os.environ["TRAVEL_MUSEUM_MODELS"]))
+    from vision_setup import NAME, LEGACY
     caps = {
-        "local_weights": any((p/"open_clip_pytorch_model.bin").is_file() for p in roots),
+        "local_weights": any((p/n).is_file() for p in roots for n in (NAME,LEGACY)),
         "pillow": has_module("PIL"),
         "qrcode": has_module("qrcode"),
         "numpy": has_module("numpy"),
@@ -40,12 +41,12 @@ def main():
         install_hint = "python -m pip install -r requirements.txt"
     elif caps["open_clip"] and caps["torch"] and caps["local_weights"]:
         tier = "full_ai_curator"
-        install_hint = "已具备完整本地 AI 视觉分类引擎（OpenCLIP），将尝试使用本地视觉分类。"
+        install_hint = "发现 OpenCLIP 和权重，实际使用情况以建馆日志为准。"
     else:
         tier = "fast_light_mode"
         install_hint = (
             "核心依赖已就绪，可直接运行快速本地策展（EXIF + 去重 + 清晰度评分 + 文件夹线索 + 馆内选片）。"
-            "如需离线 AI 语义自动分厅，可按需安装：pip install open-clip-torch torch，并提供 ViT-B-16 本地权重"
+            "如需本地视觉模型，启动时可加 --vision local --install-deps"
         )
 
     out = {

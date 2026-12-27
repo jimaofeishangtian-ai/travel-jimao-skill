@@ -518,11 +518,12 @@ def main():
     args = ap.parse_args()
 
     from pathlib import Path
-    if not args.models_dir:
+    from vision_setup import NAME, LEGACY
+    if not args.models_dir and not os.environ.get("TRAVEL_LIGHT_ONLY"):
         roots=[Path(os.environ['TRAVEL_MUSEUM_MODELS'])] if os.environ.get('TRAVEL_MUSEUM_MODELS') else []
         root=Path(__file__).resolve().parents[1]
         roots.extend([root/'models',Path.home()/'.cache'/'travel-museum'/'models'])
-        args.models_dir=next((str(p) for p in roots if (p/'open_clip_pytorch_model.bin').is_file()),'')
+        args.models_dir=next((str(p) for p in roots if any((p/n).is_file() for n in (NAME,LEGACY))),'')
     t0 = time.time()
     os.makedirs(args.out, exist_ok=True)
     prev_dir = args.reuse_previews if (args.reuse_previews and os.path.isdir(args.reuse_previews)) else os.path.join(args.out, ".previews")
@@ -695,7 +696,10 @@ def main():
         prompt_slices.append((off, off + ln))
         off += ln
 
-    clip_bin = os.path.join(args.models_dir, "open_clip_pytorch_model.bin") if args.models_dir else ""
+    clip_bin = ""
+    if args.models_dir and not os.environ.get("TRAVEL_LIGHT_ONLY"):
+        clip_bin = next((str(Path(args.models_dir)/name) for name in (NAME, LEGACY)
+                         if (Path(args.models_dir)/name).is_file()), "")
     if clip_bin and os.path.exists(clip_bin):
         try:
             import torch, open_clip
@@ -752,21 +756,26 @@ def main():
         raise SystemExit("未找到可读取的照片。请检查相册目录、HEIC 解码器及文件完整性。仅视频无法建馆。")
     sims_all = None
     if use_clip:
-        import torch
-        embs = []
-        for i in range(0, len(valid_items), 32):
-            chunk = valid_items[i:i + 32]
-            pil_batch = []
-            for it in chunk:
-                with Image.open(preview_map[it["uid"]]) as im:
-                    pil_batch.append(prep(im.convert("RGB")))
-            with torch.no_grad():
-                x = torch.stack(pil_batch)
-                e = model.encode_image(x)
-                e = e / e.norm(dim=-1, keepdim=True)
-                embs.append(e.numpy())
-        E_all = np.vstack(embs) if embs else np.zeros((0, 512), dtype=np.float32)
-        sims_all = E_all @ T.numpy().T
+        try:
+            import torch
+            embs = []
+            for i in range(0, len(valid_items), 4):
+                chunk = valid_items[i:i + 4]
+                pil_batch = []
+                for it in chunk:
+                    with Image.open(preview_map[it["uid"]]) as im:
+                        pil_batch.append(prep(im.convert("RGB")))
+                with torch.no_grad():
+                    x = torch.stack(pil_batch)
+                    e = model.encode_image(x)
+                    e = e / e.norm(dim=-1, keepdim=True)
+                    embs.append(e.numpy())
+            E_all = np.vstack(embs) if embs else np.zeros((0, 512), dtype=np.float32)
+            sims_all = E_all @ T.numpy().T
+
+        except (RuntimeError, MemoryError, ValueError, OSError) as err:
+            use_clip = False
+            print("视觉推理失败，回退轻量模式",type(err).__name__,flush=True)
 
     hall_keys = list(HALL_META.keys())
     hall_to_anchors = defaultdict(list)
@@ -932,7 +941,7 @@ def main():
         "is_hero", "cluster_id", "cluster_size", "hero_uid", "media_type",
         "confidence", "runner_up", "runner_up_p", "needs_desk",
         "date", "device", "focal", "fnum", "shutter", "iso", "lat", "lng",
-        "sharpness", "face_count", "max_face_ratio", "thumb_rel", "signal_tags", "curator_note", "source_dir"
+        "sharpness", "face_count", "max_face_ratio", "thumb_rel", "signal_tags", "curator_note", "source_dir", "sha256"
     ]
     with open(csv_path, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
@@ -944,7 +953,7 @@ def main():
                 it["conf"], it["runner_up"], it["runner_up_p"], int(it["needs_desk"]),
                 it["date"], it["device"], it["focal"], it["fnum"], it["shutter"], it["iso"],
                 it["lat"] or "", it["lng"] or "", it["sharpness"], it["face_count"], it["max_face_ratio"],
-                it["thumb_rel"], it["signal_tags"], it["curator_note"], it["source_dir"]
+                it["thumb_rel"], it["signal_tags"], it["curator_note"], it["source_dir"], it["sha256"]
             ])
 
     b_size = max(6, min(30, int(args.board_size)))
@@ -963,6 +972,7 @@ def main():
 
     state = {
         "input": args.input,
+        "engine": "openclip" if use_clip else "light",
         "scanned": len(items) + len(rejected),
         "skipped": len(rejected),
         "total_assets": len(items),
@@ -987,6 +997,9 @@ def main():
 
     print(f"[5/5] 策展初勘完成！总计 {len(items)} 件 | 主展品 {sum(1 for x in items if x['is_hero'])} 件 | 复勘展板 {len(desk_boards)} 张 ({len(desk_queue)} 件) | 用时 {state['elapsed_sec']}s", flush=True)
     print(json.dumps({k: v for k, v in state.items() if not k.endswith("proofboards")}, ensure_ascii=False, indent=2))
+    if use_clip and not any(it["is_hero"] and it["kind"]=="image"
+                            and HALL_META[it["hall"]]["exhibitable"] for it in items):
+        raise SystemExit("模型未筛到可展出的照片，可能全是截图、证件或误判。请先检查 work/collection_index.csv。确认可展示后，用 --new --vision light 重试。")
 
 
 if __name__ == "__main__":
