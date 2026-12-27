@@ -7,10 +7,7 @@ qrcode>=7.4
 # Optional HEIC/HEIF support for iPhone photos (recommended)
 # pillow-heif>=0.16.0
 
-# Optional full local AI visual engine (6-hall semantic classification + face + OCR + video highlights)
-# If not installed, travel-jimao-skill automatically degrades gracefully to Fast Light Mode + Agent review.
-# open-clip-torch>=2.24.0
-# torch>=2.1.0
-# opencv-python-headless>=4.9.0
-# onnxruntime>=1.17.0
-# rapidocr-onnxruntime>=1.3.0
+# V12: start.py --vision local --install-deps installs CPU-capable vision dependencies.
+# Host review and light modes do not require OpenCLIP or a cloud API key.
+# Optional extras: opencv-python-headless for video scoring, YuNet weights
+# for face detection, rapidocr-onnxruntime for OCR.

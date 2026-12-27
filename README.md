@@ -1,62 +1,86 @@
 # 我的旅行博物馆 · travel-jimao-skill
 
-把电脑里的旅行相册做成能转动的地球、照片墙和旅行护照。程序在本机读取原件，折叠重复照片，把精选结果写进相册旁的新文件夹。可以手动换照片、补地点，再导出海报或带配乐的 MP4。
+把旅行照片和视频做成一个能转动的地球、一面 3D 照片墙和一本旅行护照。原件保留在相册，精选结果另存。可换照片、补地点、导出海报和 MP4。
 
-**[下载完整 Skill 压缩包](https://github.com/jimaofeishangtian-ai/travel-jimao-skill/archive/refs/heads/main.zip)** · [查看技能入口](SKILL.md) · [安装清单](requirements.txt)
+**[下载完整 Skill](https://github.com/jimaofeishangtian-ai/travel-jimao-skill/archive/refs/heads/main.zip)** · [助手操作指南](SKILL.md) · [基础依赖](requirements.txt)
 
-## 第一次用，先试一个小相册
+## 用豆包工作，复制这一段
 
-把手机照片复制到电脑上的普通文件夹，建议先挑 20～50 张。云盘占位文件要先下载到本机。保留原图里的拍摄信息，或者按「杭州」「广州 美食」等地点和主题分文件夹，方便轻量模式识别。
+先把手机照片复制到电脑。建议先拿一个小相册试用，把示例路径换成自己的文件夹。无需手动把原图上传到聊天窗口。
 
-如果电脑版豆包工作能访问本地文件、下载并执行命令，把下面整段发给它，替换最后的相册路径即可。其他支持本地命令的助手也可以使用。
+> 请下载并部署 https://github.com/jimaofeishangtian-ai/travel-jimao-skill ，按根目录 SKILL.md 帮我把「D:\照片\我的旅行」做成 3D 旅行博物馆。请自动补齐运行工具。我同意你使用当前助手的视觉能力查看编号缩略图和视频抽帧，帮我分类、精选并写回结果。保留全部原件，完成后把本机链接发给我。
 
-> 请把 GitHub 上的 https://github.com/jimaofeishangtian-ai/travel-jimao-skill 下载并部署到本地，读取仓库根目录的 SKILL.md，检查 Python 和运行工具，缺少的依赖按说明装到本地。请只读处理我的相册「D:\照片\我的旅行」，做成 3D 旅行博物馆，保留全部原件。完成后把实际的本机链接、跳过的数量和分类方式告诉我，不要上传照片。
+**隐私选择**　宿主助手可能通过云端处理缩略图和视频抽帧，缩略图里仍可能有脸和文字。若要照片和视频始终留在电脑上，把上面关于看图的授权换成「只在本机处理，禁止把图片和视频交给云端，自动选择本地模型或轻量模式」。若不希望下载模型，再加「只用轻量模式」。
 
-助手无法执行本地命令时，按下面的手动方法操作。请勿把私人照片作为在线聊天附件上传。首次下载需要能访问 GitHub 和 Python 包源，安装成功后，本地浏览无需云端模型、API Key 或订阅。
+助手必须能执行本地命令、查看图片并写回文件。只支持文字聊天的客户端无法完成代装。脚本没有接入豆包账号或 API，助手是否能看本地预览取决于实际会话权限。
 
-## 电脑要装什么
+## Windows 自己运行
 
-| 用途 | 工具 | 准备方法 |
+解压 ZIP，在含 `start.ps1` 的文件夹中打开终端。运行下方命令，替换相册路径即可。Windows x64 缺少合适的 Python 时会自动安装到当前用户目录，无需管理员权限。
+
+```powershell
+powershell.exe -NoProfile -File .\start.ps1 -Source "D:\照片\我的旅行"
+```
+
+若只处理照片且想减少下载量，使用以下命令。
+
+```powershell
+powershell.exe -NoProfile -File .\start.ps1 -Source "D:\照片\我的旅行" -Vision light -SkipVideos
+```
+
+复制最后输出的 `museum_url` 到桌面浏览器，终端保持运行。按 Ctrl+C 停止。相册旁会出现「我的旅行_旅行博物馆」。再次执行原命令会重开并保留手动选片。新增素材后想重新扫描，请加 `-New`。可用 `-Out "D:\我的展馆"` 指定空目录，不能放在相册内。昵称用 `-Holder "小林"`。
+
+## 哪种方式适合我
+
+| 参数 | 什么时候用 | 实际处理 |
 | --- | --- | --- |
-| 启动 | [Python](https://www.python.org/downloads/) 3.10 或更新版本，含 pip 和 venv | 推荐 64 位 Python 3.12。Windows 安装时勾选加入 PATH，重新打开终端。没有 Python 时需先安装 |
-| 浏览展馆 | 支持 WebGL 的桌面浏览器 | 打开本机链接。建议启用硬件加速，核显可先试小相册。无需 CUDA 或独立显卡来整理照片 |
-| 整理照片与扫码功能 | Pillow、NumPy、qrcode | 启动命令中的 `--install-deps` 检查并按需安装。缺少基础包时使用输出目录里的独立环境 `.venv` |
-| iPhone 照片 | pillow-heif | 发现 HEIC / HEIF 后按需安装。解码失败的文件会跳过，可另存 JPEG 再重扫 |
-| 导入视频、导出 MP4 | [FFmpeg 与 FFprobe](https://ffmpeg.org/download.html)，含 libx264 和 AAC | 优先使用 PATH 中的两个工具。默认缺少时用 static-ffmpeg 3.0 从 GitHub 下载至输出目录的 `.tools`。只处理照片可加 `--skip-videos` 避免下载 |
-| 画面语义分类，可选 | torch、open-clip-torch 和可信的 ViT-B-16 权重 | 需另行准备，默认不下载。未装时用文件名、目录和画质初筛，分类待确认 |
-| 视频择优、人脸或文字辅助，可选 | opencv-python-headless、YuNet 权重、rapidocr-onnxruntime | 没有 OpenCV 时从开头取短片。人脸检测另需 YuNet，文字识别另需 OCR 依赖 |
+| `-Vision host` | 已授权能看图的豆包工作等助手 | 本机先去重，生成编号预览。由助手审图、填写分类，调用 `-FinishReview` 建馆。此模式不安装本地大模型，单独运行第一步会等待复核 |
+| `-Vision auto` | 自己运行的默认选择 | 检查资源，合适时自动配置本地 OpenCLIP，其他情况轻量整理 |
+| `-Vision local` | 希望本机识图 | 尝试安装本地模型，失败会提示并回退到轻量模式 |
+| `-Vision light` | 低配电脑、网络慢、只想快速整理 | 基于文件名、目录、拍摄信息和画质初筛，不下载视觉模型 |
 
-浏览用的 Three.js、GSAP、地图和配乐已随模板提供。下载 ZIP 的用户无需安装 Git、Node.js 或编程软件。建议从小相册试起，预留虚拟环境、视频工具、预览副本和导出的空间。仅本次 Windows 测试的两个视频程序合计约 198 MB，实际需求随照片数量、分辨率和视频长度增加。
+自动模式以约 12 GB 总内存、检测到的可用内存至少 4 GiB、模型盘和输出盘各至少 6 GiB 可用空间作为选择条件。已有显式模型配置时优先使用。以上是程序选择策略，实际所需空间随素材增加。初次下载需要联网。模型可在 CPU 上运行，3D 展馆还需要支持 WebGL 的浏览器。
 
-## 手动运行
+宿主复核使用去重后的代表图。照片每页最多 12 张，视频每页最多 4 段，每段优先取 3 个时间点。助手可更正展厅、提高精选优先级或排除不合适的素材。未审阅项不会计入已看数量。视频抽帧用于分类，视频片段的裁切由本地工具完成。
 
-解压完整 ZIP，进入 **能同时看到 SKILL.md 和 scripts 的文件夹**（GitHub 源码包解压后通常叫 travel-jimao-skill-main），在这里打开终端。Windows 执行以下命令，双引号里的路径替换成自己的文件夹。
+## 需要哪些工具
 
-```powershell
-python --version
-python -B scripts/start.py --source "D:\照片\我的旅行" --install-deps
+| 用途 | 工具 | 安装方式 |
+| --- | --- | --- |
+| 启动 | 64 位 [Python](https://www.python.org/downloads/) 3.10+，含 venv 和 pip | Windows 入口优先复用已有环境。缺少时从 PyPI 获取并核对 uv 0.10.12 的 SHA-256，再安装独立 Python 3.12 到 `%LOCALAPPDATA%\TravelJimao`，不改系统 PATH |
+| 整理与扫码 | Pillow、NumPy、qrcode | 按需自动安装，缺少依赖时使用输出目录的 `.venv` |
+| HEIC / HEIF | pillow-heif | 检测到这类照片时尝试安装 |
+| 视频和 MP4 | [FFmpeg、FFprobe](https://ffmpeg.org/download.html)，含 libx264 和 AAC | 优先复用已安装工具，否则尝试通过 static-ffmpeg 3.0 下载到输出目录的 `.tools`。仅照片可用 `-SkipVideos` 跳过下载 |
+| 本地视觉选项 | PyTorch、torchvision、open-clip-torch、safetensors | 自动安装到独立环境。[ViT-B-16 权重](https://huggingface.co/laion/CLIP-ViT-B-16-laion2B-s34B-b88K) 约 599 MB，下载后核对 SHA-256，保存在用户目录的 `.cache/travel-museum/models`。依赖另占空间 |
+| 可选增强 | OpenCV、YuNet、RapidOCR | 不默认安装。没有 OpenCV 时视频从开头取短片。人脸和文字辅助需要额外的库或权重 |
+
+Three.js、GSAP、地图和配乐已内置。下载 ZIP 使用不需要 Git、Node.js、付费 API 或独显。模型权重、照片和私人展馆不在发布包中。
+
+## 已装 Python 或其他系统
+
+Windows 脚本受限时可用下方命令，不要修改系统安全策略。macOS 和 Linux 需先准备 Python 3.10+、pip、venv，可把 python 换成 python3。需要严格断网运行时，先装好工具，再去掉 `--install-deps`。
+
+```sh
+python -B scripts/start.py --source "D:\照片\我的旅行" --install-deps --vision auto
 ```
 
-Windows 若只有 `py` 命令，可把 `python` 换为 `py -3`。macOS 或 Linux 可用 `python3` 和对应的绝对路径。只想整理照片、网络较慢或无法下载视频工具时，用以下命令。
+跨平台命令使用 `--skip-videos`、`--new`、`--out`、`--holder` 和 `--port`。预置可信权重时，可用 `--models-dir` 指向包含 open_clip_model.safetensors 或旧版 open_clip_pytorch_model.bin 的目录。
 
-```powershell
-python -B scripts/start.py --source "D:\照片\我的旅行" --install-deps --skip-videos
-```
-
-1. 等待最后一行出现 `museum_url`，复制其中的完整地址到浏览器。端口被占用时会自动换号。保留终端即可继续选片。按 Ctrl+C 停止。
-2. 结果默认保存在相册旁的「我的旅行_旅行博物馆」。下次重复原命令会重开并保留选片。离线观看可以双击 `museum/index.html`，编辑与导出需要启动本地服务。
-3. 加入新照片、补好视频工具或换模型后，想重新扫描请在命令末尾加 `--new`，另建一版。用 `--out "D:\我的展馆"` 指定空目录，不能放在相册内。用 `--holder "小林"` 改昵称。
-4. 可读格式包括 JPG、JPEG、PNG、WebP、HEIC、HEIF 和常见 MP4、MOV、M4V、AVI、MKV。至少要有一张可展出的照片。没有拍摄时间或定位时，日期和地点可能留空或需要核对。自动选片默认最多 140 张。名额允许时优先为识别到的每座城市留一张。照片 GPS 只匹配离线库中 40 公里以内的城市，匹配不到会再找路径里的地名。城市可能有误，可在选片里纠正。护照最多显示 8 枚纪念章。
+可读格式包括 JPG、JPEG、PNG、WebP、HEIC、HEIF 和常见 MP4、MOV、M4V、AVI、MKV。至少要有一张可展出的照片。没有拍摄时间或定位时，日期和地点可能留空或需要核对。自动选片默认最多 140 张。名额允许时优先为识别到的每座城市留一张。照片 GPS 只匹配离线库中 40 公里以内的城市，匹配不到会再找路径里的地名。城市可能有误，可在选片里纠正。护照最多显示 8 枚纪念章。
 
 ## 遇到问题
 
-- **缺少 Python 或 pip**　先用 `python --version` 和 `python -m pip --version` 核对。服务没有自行安装系统 Python 的能力。首次安装失败可检查包源、网络及目录写权限后重试。
+- **缺少 Python 或 pip**　先用 `python --version` 和 `python -m pip --version` 核对。若 Windows 自动安装失败，可手动安装 64 位 Python 3.12 后重试。首次安装失败可检查包源、网络及目录写权限后重试。
 - **没有视频**　查看启动结果中 ffmpeg 和 ffprobe 是否都为 true。自动补装失败仍可整理照片。手动安装两个程序并加入 PATH 后重启终端，用 `ffmpeg -version` 和 `ffprobe -version` 确认，再加 `--new`。
 - **图片少了**　查看输出目录 `work/skipped.json` 中无法读取的文件，核对云盘下载状态和 HEIC 插件。完全重复的副本和连拍会折叠，画廊只显示精选。可在选片面板增减。
 - **3D 画面空白**　检查浏览器 WebGL、硬件加速和显卡驱动。先缩小相册，关掉占用大量内存的其他页面。仅有命令行时可以建馆，查看 3D 需要图形环境。
 - **想先自测**　在已安装基础包的 Python 环境运行 `python -B scripts/doctor.py` 和 `python -B scripts/selftest.py`。若程序自动创建了环境，请将 python 换成输出目录中的 `.venv\Scripts\python.exe`，macOS / Linux 用 `.venv/bin/python`。自测只生成临时样本，以 PASS 结束，不读取你的相册。
 
-### V11 验证范围
+### 测试范围
+
+V12 在 Windows x64 下隐藏已有 Python 后，实测自动安装独立 Python 3.12、生成照片复核页和视频三帧预览、写回助手选择、拦截遗漏和错误批次。另实测下载并校验 OpenCLIP 权重、本地推理与低资源策略。助手回写采用本地测试和可看图的助手验证，未在豆包客户端内实测自动部署。
+
+以下为 V11 基线测试。
 
 在 Windows 11 的空白 Python 3.12 环境中隐藏系统视频工具，未装 Torch、OpenCLIP、OpenCV，没有视觉模型。分别验证照片模式和自动补装视频工具的流程。合成样本包含 18 张不同图片、1 张重复图、1 个坏图文件和 1 段视频。照片模式选出 18 张，混合模式另加入 1 段视频，按文件夹名识别 3 城。核对了所有可读图的预览、换护照照、撤展与恢复、源文件哈希和 360p MP4 导出。另在 Python 3.12 和 3.14 下运行了随包自测。
 
@@ -83,13 +107,9 @@ python -B scripts/start.py --source "D:\照片\我的旅行" --install-deps --sk
 
 底图随模板离线提供。全球边界使用 Natural Earth 1:50m Admin 0 数据，中国轮廓和省级边界沿用项目中 DataV 100000_full 数据。轮廓经过简化，影像贴图分辨率为 2048 × 1024，适合旅行回顾。未作逐界核验或地图审查，商用出片前请另行核验所用画面。
 
-## 可选配置
+## 分享前检查
 
-使用 `--port 8765` 指定首选端口。基础依赖见上表。
-
-自动识别画面需要在实际运行环境里安装 torch、open-clip-torch，并提供本地 ViT-B-16 权重。将 open_clip_pytorch_model.bin 放在 models 目录，或用 --models-dir 指定文件所在目录。缺少模型会按文件名和文件夹提示初分，保留待确认标记。建议回看可能分错的照片。
-
-所有照片处理在本地完成。撤展会从浏览视图移除，不会删除原图和历史素材副本。隐私模糊仅影响画面，不会匿名化导出文件。请勿上传生成目录、工作底稿、照片、权重或缓存。
+撤展会从浏览视图移除，不会删除原图和历史素材副本。隐私模糊仅影响画面，不会匿名化导出文件。请勿上传生成目录、工作底稿、照片、权重或缓存。
 
 
 
