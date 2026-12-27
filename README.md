@@ -1,8 +1,8 @@
-# 我的旅行博物馆 · travel-jimao-skill
+# 我的旅行博物馆 · V1.0.0
 
 把旅行照片和视频做成一个能转动的地球、一面 3D 照片墙和一本旅行护照。原件保留在相册，精选结果另存。可换照片、补地点、导出海报和 MP4。
 
-**[下载完整 Skill](https://github.com/jimaofeishangtian-ai/travel-jimao-skill/archive/refs/heads/main.zip)** · [助手操作指南](SKILL.md) · [基础依赖](requirements.txt)
+**[下载首个正式版 V1.0.0](https://github.com/jimaofeishangtian-ai/travel-jimao-skill/releases/download/v1.0.0/travel-jimao-skill-v1.0.0.zip)** · [助手操作指南](SKILL.md) · [基础依赖](requirements.txt)
 
 ## 用豆包工作，复制这一段
 
@@ -78,9 +78,9 @@ python -B scripts/start.py --source "D:\照片\我的旅行" --install-deps --vi
 
 ### 测试范围
 
-V12 在 Windows x64 下隐藏已有 Python 后，实测自动安装独立 Python 3.12、生成照片复核页和视频三帧预览、写回助手选择、拦截遗漏和错误批次。另实测下载并校验 OpenCLIP 权重、本地推理与低资源策略。助手回写采用本地测试和可看图的助手验证，未在豆包客户端内实测自动部署。
+在 Windows x64 下隐藏已有 Python 后，实测自动安装独立 Python 3.12、生成照片复核页和视频三帧预览、写回助手选择、拦截遗漏和错误批次。另实测下载并校验 OpenCLIP 权重、本地推理与低资源策略。助手回写采用本地测试和可看图的助手验证，未在豆包客户端内实测自动部署。
 
-以下为 V11 基线测试。
+**基础整理和性能测试**
 
 在 Windows 11 的空白 Python 3.12 环境中隐藏系统视频工具，未装 Torch、OpenCLIP、OpenCV，没有视觉模型。分别验证照片模式和自动补装视频工具的流程。合成样本包含 18 张不同图片、1 张重复图、1 个坏图文件和 1 段视频。照片模式选出 18 张，混合模式另加入 1 段视频，按文件夹名识别 3 城。核对了所有可读图的预览、换护照照、撤展与恢复、源文件哈希和 360p MP4 导出。另在 Python 3.12 和 3.14 下运行了随包自测。
 

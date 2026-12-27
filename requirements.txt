@@ -7,7 +7,7 @@ qrcode>=7.4
 # Optional HEIC/HEIF support for iPhone photos (recommended)
 # pillow-heif>=0.16.0
 
-# V12: start.py --vision local --install-deps installs CPU-capable vision dependencies.
+# start.py --vision local --install-deps installs CPU-capable vision dependencies.
 # Host review and light modes do not require OpenCLIP or a cloud API key.
 # Optional extras: opencv-python-headless for video scoring, YuNet weights
 # for face detection, rapidocr-onnxruntime for OCR.
